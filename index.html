@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiom Partner App — Net Box Recovery Prototype</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap');
+
+  :root {
+    /* Brand */
+    --brand-600: #D9008D;
+    --brand-secondary: #443152;
+    --brand-light: #FFE5F6;
+    --brand-text-lavender: #B30075;
+
+    /* Neutral */
+    --neutral-900: #161021;
+    --neutral-800: #352D42;
+    --neutral-700: #665E75;
+    --neutral-500: #A7A1B2;
+    --neutral-300: #D7D3E0;
+    --neutral-200: #E8E4F0;
+    --neutral-100: #F1EDF7;
+    --neutral-white: #FAF9FC;
+    --pure-white: #FFFFFF;
+
+    /* Semantic */
+    --positive-600: #008043;
+    --positive-100: #E6F5ED;
+    --negative-600: #D92130;
+    --negative-100: #FDE8EA;
+    --warning-600: #FF8000;
+    --warning-text: #995200;
+    --warning-100: #FFF3E0;
+    --info-600: #6D17CE;
+
+    /* Spacing */
+    --sp-4: 4px; --sp-8: 8px; --sp-12: 12px; --sp-16: 16px;
+    --sp-20: 20px; --sp-24: 24px; --sp-32: 32px; --sp-40: 40px;
+    --sp-48: 48px; --sp-64: 64px;
+
+    /* Radius */
+    --r-4: 4px; --r-8: 8px; --r-12: 12px; --r-16: 16px; --r-24: 24px; --r-pill: 888px;
+
+    /* Shadows */
+    --shadow-1dp: 0 1px 3px rgba(22,16,33,0.08);
+    --shadow-2dp: 0 2px 8px rgba(22,16,33,0.10);
+    --shadow-4dp: 0 4px 16px rgba(22,16,33,0.12);
+    --shadow-up-2dp: 0 -2px 8px rgba(22,16,33,0.08);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  body {
+    font-family: 'Noto Sans Devanagari','Noto Sans',sans-serif;
+    background: #1a1225;
+    display:flex; justify-content:center; align-items:center;
+    min-height:100vh; padding:20px;
+  }
+
+  /* Phone Chrome */
+  .phone-chrome {
+    width:390px; height:844px; background:var(--neutral-white);
+    border-radius:40px; overflow:hidden; position:relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    border: 6px solid #1a1225;
+  }
+
+  /* Screens */
+  .screen { position:absolute; inset:0; display:none; flex-direction:column; overflow:hidden; background:var(--neutral-white); }
+  .screen.active { display:flex; }
+
+  /* Status Bar */
+  .status-bar {
+    height:44px; display:flex; align-items:center; justify-content:space-between;
+    padding:0 var(--sp-24); font-size:14px; font-weight:600; color:white;
+    background:var(--brand-secondary); flex-shrink:0; z-index:10;
+  }
+  .status-bar.light-bg { background:var(--neutral-white); color:var(--neutral-900); }
+  .status-icons { display:flex; gap:6px; align-items:center; }
+  .status-icons svg { width:16px; height:16px; }
+
+  /* App Bar */
+  .app-bar {
+    height:56px; display:flex; align-items:center; padding:0 var(--sp-16); gap:var(--sp-12);
+    background:var(--brand-secondary); flex-shrink:0; z-index:10;
+  }
+  .app-bar.white-bar { background:var(--pure-white); border-bottom:1px solid var(--neutral-300); }
+  .app-bar .back-btn { width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:var(--r-12);border:none;background:transparent; }
+  .app-bar .back-btn:active { background:rgba(255,255,255,0.1); }
+  .app-bar.white-bar .back-btn:active { background:var(--neutral-100); }
+  .app-bar .back-btn svg { width:24px; height:24px; }
+  .app-bar .title { font-size:18px; font-weight:700; color:white; flex:1; }
+  .app-bar.white-bar .title { color:var(--neutral-900); }
+  .app-bar .hamburger { width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;background:transparent;border-radius:var(--r-12); }
+  .app-bar .hamburger:active { background:rgba(255,255,255,0.1); }
+
+  /* Scrollable Content */
+  .scroll-content { flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    height:64px; display:flex; align-items:center; justify-content:space-around;
+    background:var(--pure-white); border-top:1px solid var(--neutral-300);
+    flex-shrink:0; z-index:10; box-shadow:var(--shadow-up-2dp);
+  }
+  .nav-item { display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:var(--sp-4) var(--sp-8);border:none;background:transparent;min-width:64px; }
+  .nav-item svg { width:24px; height:24px; color:var(--neutral-500); }
+  .nav-item span { font-size:11px; font-weight:500; color:var(--neutral-500); }
+  .nav-item.active svg { color:var(--brand-600); }
+  .nav-item.active span { color:var(--brand-600); font-weight:600; }
+
+  /* Bottom CTA Bar */
+  .bottom-cta-bar {
+    padding:var(--sp-12) var(--sp-16); background:var(--pure-white);
+    border-top:1px solid var(--neutral-200); flex-shrink:0;
+    box-shadow:var(--shadow-up-2dp);
+  }
+
+  /* Cards */
+  .card {
+    background:var(--pure-white); border-radius:var(--r-16); padding:var(--sp-16);
+    box-shadow:var(--shadow-2dp); margin:0 var(--sp-16) var(--sp-12);
+  }
+
+  /* Buttons */
+  .btn-primary {
+    width:100%; height:48px; border-radius:var(--r-16); border:none;
+    background:var(--brand-600); color:white; font-size:16px; font-weight:700;
+    font-family:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:var(--sp-8);
+    transition: transform 0.1s, opacity 0.1s;
+  }
+  .btn-primary:active { transform:scale(0.98); opacity:0.9; }
+  .btn-primary:disabled { background:var(--neutral-300); color:var(--neutral-500); cursor:default; transform:none; opacity:1; }
+
+  .btn-secondary {
+    width:100%; height:48px; border-radius:var(--r-16);
+    border:2px solid var(--brand-600); background:transparent;
+    color:var(--brand-600); font-size:16px; font-weight:700;
+    font-family:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:var(--sp-8);
+  }
+  .btn-secondary:active { background:var(--brand-light); }
+
+  .btn-ghost {
+    height:40px; border-radius:var(--r-12); border:none; background:transparent;
+    color:var(--brand-600); font-size:14px; font-weight:600;
+    font-family:inherit; cursor:pointer; padding:0 var(--sp-16);
+    display:flex; align-items:center; justify-content:center; gap:var(--sp-4);
+  }
+  .btn-ghost:active { background:var(--brand-light); }
+
+  .btn-chip {
+    height:36px; border-radius:var(--r-pill); border:1px solid var(--neutral-300);
+    background:var(--pure-white); color:var(--neutral-900); font-size:13px; font-weight:500;
+    font-family:inherit; cursor:pointer; padding:0 var(--sp-16);
+    display:flex; align-items:center; justify-content:center; gap:var(--sp-8);
+  }
+  .btn-chip:active, .btn-chip.selected { background:var(--brand-light); border-color:var(--brand-600); color:var(--brand-600); }
+
+  /* Badges */
+  .badge {
+    display:inline-flex; align-items:center; padding:var(--sp-4) var(--sp-12);
+    border-radius:var(--r-pill); font-size:12px; font-weight:600; gap:var(--sp-4);
+  }
+  .badge-green { background:var(--positive-100); color:var(--positive-600); }
+  .badge-pink { background:var(--brand-light); color:var(--brand-600); }
+  .badge-orange { background:var(--warning-100); color:var(--warning-text); }
+  .badge-purple { background:#F0E6FF; color:var(--info-600); }
+
+  /* Divider */
+  .divider { height:1px; background:var(--neutral-200); margin:var(--sp-12) 0; }
+
+  /* KV Row */
+  .kv-row { display:flex; justify-content:space-between; align-items:center; padding:var(--sp-8) 0; }
+  .kv-label { font-size:13px; color:var(--neutral-700); font-weight:400; }
+  .kv-value { font-size:13px; color:var(--neutral-900); font-weight:600; text-align:right; }
+
+  /* Progress Steps */
+  .step-bar {
+    display:flex; align-items:center; gap:var(--sp-8); padding:var(--sp-12) var(--sp-16);
+    background:var(--pure-white); border-bottom:1px solid var(--neutral-200);
+  }
+  .step-dot { width:32px;height:4px;border-radius:2px;background:var(--neutral-300); transition:background 0.3s; }
+  .step-dot.active { background:var(--brand-600); }
+  .step-dot.done { background:var(--positive-600); }
+  .step-label { font-size:12px; color:var(--neutral-700); font-weight:500; margin-left:auto; }
+
+  /* Radio */
+  .radio-group { display:flex; flex-direction:column; gap:var(--sp-8); }
+  .radio-option {
+    display:flex; align-items:center; gap:var(--sp-12); padding:var(--sp-16);
+    border:2px solid var(--neutral-300); border-radius:var(--r-16); cursor:pointer;
+    background:var(--pure-white); transition:border-color 0.2s, background 0.2s;
+  }
+  .radio-option.selected { border-color:var(--brand-600); background:var(--brand-light); }
+  .radio-circle { width:20px;height:20px;border-radius:50%;border:2px solid var(--neutral-300);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color 0.2s; }
+  .radio-option.selected .radio-circle { border-color:var(--brand-600); }
+  .radio-option.selected .radio-circle::after { content:'';width:10px;height:10px;border-radius:50%;background:var(--brand-600); }
+  .radio-text { font-size:15px; font-weight:500; color:var(--neutral-900); }
+
+  /* OTP */
+  .otp-row { display:flex; gap:var(--sp-12); justify-content:center; }
+  .otp-box {
+    width:48px; height:56px; border-radius:var(--r-12); border:2px solid var(--neutral-300);
+    text-align:center; font-size:24px; font-weight:700; color:var(--neutral-900);
+    font-family:inherit; background:var(--pure-white); outline:none;
+    transition:border-color 0.2s;
+  }
+  .otp-box:focus { border-color:var(--brand-600); }
+  .otp-box.error { border-color:var(--negative-600); }
+  .otp-box.success { border-color:var(--positive-600); }
+
+  /* Checkbox */
+  .checkbox-row { display:flex; align-items:center; gap:var(--sp-12); cursor:pointer; }
+  .checkbox-box {
+    width:20px;height:20px;border-radius:var(--r-4);border:2px solid var(--neutral-300);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    transition:background 0.2s,border-color 0.2s;
+  }
+  .checkbox-row.checked .checkbox-box { background:var(--brand-600);border-color:var(--brand-600); }
+  .checkbox-row.checked .checkbox-box::after { content:'✓';color:white;font-size:12px;font-weight:700; }
+  .checkbox-text { font-size:13px; color:var(--neutral-700); }
+
+  /* Overlay / Side Menu */
+  .overlay { position:absolute;inset:0;background:rgba(22,16,33,0.5);z-index:50;display:none; }
+  .overlay.show { display:block; }
+  .side-menu {
+    position:absolute;top:0;left:-280px;width:280px;height:100%;background:var(--pure-white);
+    z-index:51;transition:left 0.3s ease; box-shadow:var(--shadow-4dp);
+    display:flex;flex-direction:column;
+  }
+  .side-menu.open { left:0; }
+  .side-menu-header { padding:var(--sp-24) var(--sp-16);padding-top:60px;background:var(--brand-secondary); }
+  .side-menu-header .name { font-size:18px;font-weight:700;color:white; }
+  .side-menu-header .role { font-size:13px;color:#B8A8CC;margin-top:var(--sp-4); }
+  .menu-item {
+    display:flex;align-items:center;gap:var(--sp-16);padding:var(--sp-16) var(--sp-24);
+    cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;
+    border-bottom:1px solid var(--neutral-200);
+  }
+  .menu-item:active { background:var(--neutral-100); }
+  .menu-item svg { width:24px;height:24px;color:var(--neutral-700);flex-shrink:0; }
+  .menu-item span { font-size:15px;color:var(--neutral-900);font-weight:500; }
+  .menu-item.highlight span { color:var(--brand-600); font-weight:700; }
+  .menu-item.highlight svg { color:var(--brand-600); }
+
+  /* Carousel */
+  .carousel-wrapper { flex:1;position:relative;overflow:hidden; }
+  .carousel-track { display:flex;height:100%;transition:transform 0.4s ease; }
+  .carousel-slide { min-width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--sp-32) var(--sp-24); }
+  .carousel-dots { display:flex;gap:var(--sp-8);justify-content:center;padding:var(--sp-16) 0; }
+  .carousel-dot { width:8px;height:8px;border-radius:50%;background:var(--neutral-300);transition:all 0.3s; }
+  .carousel-dot.active { width:24px;border-radius:4px;background:var(--brand-600); }
+
+  /* Illustration Placeholder */
+  .illus {
+    width:200px;height:200px;border-radius:50%;background:var(--neutral-100);
+    display:flex;align-items:center;justify-content:center;margin-bottom:var(--sp-32);
+    flex-shrink:0;
+  }
+  .illus svg { width:80px;height:80px;color:var(--brand-600); }
+  .illus.green-bg { background:var(--positive-100); }
+  .illus.green-bg svg { color:var(--positive-600); }
+
+  /* Scanner */
+  .scanner-area {
+    width:248px;height:248px;position:relative;margin:var(--sp-32) auto;
+    border-radius:var(--r-8);
+  }
+  .scanner-corner { position:absolute;width:40px;height:40px; }
+  .scanner-corner::before,.scanner-corner::after { content:'';position:absolute;background:var(--brand-600);border-radius:2px; }
+  .scanner-corner::before { width:40px;height:4px; }
+  .scanner-corner::after { width:4px;height:40px; }
+  .scanner-corner.tl { top:0;left:0; }
+  .scanner-corner.tl::before { top:0;left:0; }
+  .scanner-corner.tl::after { top:0;left:0; }
+  .scanner-corner.tr { top:0;right:0; }
+  .scanner-corner.tr::before { top:0;right:0; }
+  .scanner-corner.tr::after { top:0;right:0; }
+  .scanner-corner.bl { bottom:0;left:0; }
+  .scanner-corner.bl::before { bottom:0;left:0; }
+  .scanner-corner.bl::after { bottom:0;left:0; }
+  .scanner-corner.br { bottom:0;right:0; }
+  .scanner-corner.br::before { bottom:0;right:0; }
+  .scanner-corner.br::after { bottom:0;right:0; }
+  .scan-line {
+    position:absolute;left:20px;right:20px;height:3px;background:var(--brand-600);
+    top:50%;border-radius:2px;opacity:0.8;
+    animation:scanMove 2s ease-in-out infinite;
+  }
+  @keyframes scanMove { 0%,100%{top:20px} 50%{top:calc(100% - 20px)} }
+
+  /* Photo Preview */
+  .photo-preview {
+    width:100%;height:180px;border-radius:var(--r-12);background:var(--neutral-100);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    border:2px dashed var(--neutral-300);
+  }
+  .photo-preview.has-photo { border-style:solid;border-color:var(--positive-600); }
+  .photo-preview svg { width:48px;height:48px;color:var(--neutral-500); }
+
+  /* Attempt Log */
+  .attempt-log { display:flex;flex-direction:column;gap:var(--sp-8); }
+  .attempt-item { display:flex;align-items:center;gap:var(--sp-8);font-size:13px;color:var(--neutral-700); }
+  .attempt-item .dot { width:8px;height:8px;border-radius:50%;background:var(--positive-600);flex-shrink:0; }
+
+  /* Success Animation */
+  .success-check {
+    width:100px;height:100px;border-radius:50%;background:var(--positive-600);
+    display:flex;align-items:center;justify-content:center;margin:0 auto var(--sp-24);
+    animation:popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  @keyframes popIn { 0%{transform:scale(0)} 100%{transform:scale(1)} }
+  .success-check svg { width:48px;height:48px;color:white; }
+
+  /* Highlight Box */
+  .highlight-box {
+    background:var(--warning-100); border-left:4px solid var(--warning-600);
+    padding:var(--sp-12) var(--sp-16); border-radius:0 var(--r-8) var(--r-8) 0;
+    margin:var(--sp-16) 0;
+  }
+  .highlight-box p { font-size:14px; font-weight:600; color:var(--warning-text); }
+
+  /* Reward Box */
+  .reward-box {
+    background:linear-gradient(135deg,#FFF8E1 0%,#FFF3E0 100%);
+    border:1px solid #FFD54F; border-radius:var(--r-12);
+    padding:var(--sp-12) var(--sp-16); display:flex; align-items:center; gap:var(--sp-12);
+    margin:var(--sp-12) 0;
+  }
+  .reward-box .amount { font-size:24px;font-weight:700;color:var(--warning-text); }
+  .reward-box .label { font-size:13px;color:var(--neutral-700); }
+
+  /* Ticket status */
+  .ticket-status {
+    display:flex;align-items:center;gap:var(--sp-8);padding:var(--sp-8) var(--sp-12);
+    background:var(--neutral-100);border-radius:var(--r-8);
+  }
+  .ticket-status .pulse { width:8px;height:8px;border-radius:50%;background:var(--positive-600);animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* TAT Badge */
+  .tat-badge {
+    display:inline-flex;align-items:center;gap:var(--sp-4);padding:var(--sp-4) var(--sp-8);
+    border-radius:var(--r-4);font-size:12px;font-weight:600;
+  }
+  .tat-badge.urgent { background:var(--negative-100);color:var(--negative-600); }
+  .tat-badge.normal { background:var(--warning-100);color:var(--warning-text); }
+
+  /* Section Title */
+  .section-title { font-size:14px;font-weight:700;color:var(--neutral-900);padding:var(--sp-16) var(--sp-16) var(--sp-8); }
+
+  /* Attempt Buttons */
+  .attempt-btns { display:flex;gap:var(--sp-8);flex-wrap:wrap; }
+
+  /* Error/Success msg */
+  .msg-box { padding:var(--sp-12) var(--sp-16);border-radius:var(--r-12);margin:var(--sp-12) 0;display:none;align-items:center;gap:var(--sp-8); }
+  .msg-box.error { background:var(--negative-100);display:flex; }
+  .msg-box.error p { color:var(--negative-600);font-size:13px;font-weight:600; }
+  .msg-box.success { background:var(--positive-100);display:flex; }
+  .msg-box.success p { color:var(--positive-600);font-size:13px;font-weight:600; }
+
+  /* Utility */
+  .text-center { text-align:center; }
+  .mt-8 { margin-top:var(--sp-8); }
+  .mt-12 { margin-top:var(--sp-12); }
+  .mt-16 { margin-top:var(--sp-16); }
+  .mt-24 { margin-top:var(--sp-24); }
+  .mt-32 { margin-top:var(--sp-32); }
+  .mb-8 { margin-bottom:var(--sp-8); }
+  .mb-12 { margin-bottom:var(--sp-12); }
+  .mb-16 { margin-bottom:var(--sp-16); }
+  .mb-24 { margin-bottom:var(--sp-24); }
+  .px-16 { padding-left:var(--sp-16);padding-right:var(--sp-16); }
+  .py-16 { padding-top:var(--sp-16);padding-bottom:var(--sp-16); }
+  .gap-8 { gap:var(--sp-8); }
+  .flex-row { display:flex;align-items:center; }
+  .flex-between { display:flex;align-items:center;justify-content:space-between; }
+  .flex-1 { flex:1; }
+
+  /* Transition */
+  .screen { animation:fadeIn 0.25s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+
+  /* Toast */
+  .toast {
+    position:absolute;bottom:80px;left:50%;transform:translateX(-50%);
+    background:var(--neutral-800);color:white;padding:var(--sp-12) var(--sp-24);
+    border-radius:var(--r-pill);font-size:13px;font-weight:500;z-index:100;
+    display:none;white-space:nowrap;box-shadow:var(--shadow-4dp);
+  }
+  .toast.show { display:block;animation:toastIn 0.3s ease; }
+  @keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(20px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+  /* Contact Attempt Section */
+  .contact-section { padding:var(--sp-16);background:var(--neutral-100);border-radius:var(--r-12);margin:var(--sp-12) 0; }
+  .contact-section .title-row { font-size:14px;font-weight:700;color:var(--neutral-900);margin-bottom:var(--sp-12); }
+</style>
+</head>
+<body>
+
+<div class="phone-chrome" id="app">
+
+  <!-- ==================== SCREEN: DASHBOARD ==================== -->
+  <div class="screen active" id="screen-dashboard">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+
+    <!-- App Bar -->
+    <div class="app-bar">
+      <button class="hamburger" onclick="toggleMenu()">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+      </button>
+      <span class="title">डैशबोर्ड</span>
+    </div>
+
+    <!-- Content -->
+    <div class="scroll-content">
+      <!-- Summary Cards -->
+      <div style="padding:var(--sp-16)">
+        <!-- Stats Row -->
+        <div style="display:flex;gap:var(--sp-12);margin-bottom:var(--sp-16)">
+          <div style="flex:1;background:var(--brand-secondary);border-radius:var(--r-16);padding:var(--sp-16);text-align:center">
+            <div style="font-size:12px;color:#B8A8CC;font-weight:500">पेंडिंग टिकट</div>
+            <div style="font-size:32px;font-weight:700;color:white;margin-top:var(--sp-4)">2</div>
+          </div>
+          <div style="flex:1;background:var(--positive-100);border-radius:var(--r-16);padding:var(--sp-16);text-align:center">
+            <div style="font-size:12px;color:var(--positive-600);font-weight:500">आज की कमाई</div>
+            <div style="font-size:32px;font-weight:700;color:var(--positive-600);margin-top:var(--sp-4)">₹150</div>
+          </div>
+        </div>
+
+        <!-- Active Tickets Section -->
+        <div class="flex-between mb-12">
+          <span style="font-size:16px;font-weight:700;color:var(--neutral-900)">एक्टिव टिकट</span>
+          <span style="font-size:13px;font-weight:600;color:var(--brand-600);cursor:pointer" onclick="goTo('screen-tickets')">सभी देखें →</span>
+        </div>
+
+        <!-- Ticket 1: Self Delivery -->
+        <div class="card" style="margin:0 0 var(--sp-12);cursor:pointer" onclick="goTo('screen-ticket-self')">
+          <div class="flex-between mb-8">
+            <span class="badge badge-purple">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V5c0-1.1-1-3-2-3zm-5 12H9v-2h6v2zm5-7H4V5h16v2z"/></svg>
+              ग्राहक आकर देगा
+            </span>
+            <span class="badge badge-green">+₹50</span>
+          </div>
+          <div style="font-size:16px;font-weight:700;color:var(--neutral-900)">विकास मीणा</div>
+          <div style="font-size:13px;color:var(--neutral-700);margin-top:var(--sp-4)">📱 98765 43210</div>
+          <div class="divider"></div>
+          <div class="ticket-status">
+            <div class="pulse"></div>
+            <span style="font-size:13px;color:var(--neutral-700)">ग्राहक Net Box लेकर आएगा</span>
+          </div>
+          <div style="font-size:12px;color:var(--brand-600);font-weight:600;margin-top:var(--sp-8)">₹300 रिफंड हैंडशेक के बाद प्रोसेस होगा</div>
+        </div>
+
+        <!-- Ticket 2: Home Pickup -->
+        <div class="card" style="margin:0 0 var(--sp-12);cursor:pointer" onclick="goTo('screen-ticket-pickup')">
+          <div class="flex-between mb-8">
+            <span class="badge badge-orange">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+              होम पिकअप
+            </span>
+            <span class="badge badge-green">+₹50</span>
+          </div>
+          <div style="font-size:16px;font-weight:700;color:var(--neutral-900)">प्रिया वर्मा</div>
+          <div style="font-size:13px;color:var(--neutral-700);margin-top:var(--sp-4)">📱 91234 56789</div>
+          <div class="divider"></div>
+          <div class="flex-between">
+            <div class="tat-badge urgent">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+              2 दिन बाकी
+            </div>
+            <span style="font-size:12px;color:var(--neutral-700)">ग्राहक के घर से Net Box लाना है</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="goTo('screen-dashboard')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>डैशबोर्ड</span>
+      </button>
+      <button class="nav-item" onclick="goTo('screen-tickets')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        <span>टिकट</span>
+      </button>
+      <button class="nav-item">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V5c0-1.1-1-3-2-3zm-5 12H9v-2h6v2zm5-7H4V5h16v2z"/></svg>
+        <span>इन्वेंटरी</span>
+      </button>
+      <button class="nav-item">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        <span>अधिक</span>
+      </button>
+    </div>
+
+    <!-- Side Menu Overlay -->
+    <div class="overlay" id="menu-overlay" onclick="toggleMenu()"></div>
+    <div class="side-menu" id="side-menu">
+      <div class="side-menu-header">
+        <div class="name">राजेश कुमार</div>
+        <div class="role">Wiom पार्टनर · ID: WP-4521</div>
+      </div>
+      <button class="menu-item highlight" onclick="toggleMenu();goTo('screen-handshake-1')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V5c0-1.1-1-3-2-3zm-5 12H9v-2h6v2zm5-7H4V5h16v2z"/></svg>
+        <span>Net Box जमा करें</span>
+      </button>
+      <button class="menu-item">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+        <span>सहायता</span>
+      </button>
+      <button class="menu-item">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        <span>लॉगआउट</span>
+      </button>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast-dashboard"></div>
+  </div>
+
+
+  <!-- ==================== SCREEN: EDUCATION CAROUSEL ==================== -->
+  <div class="screen" id="screen-education">
+    <div class="status-bar light-bg">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24" fill="var(--neutral-700)"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg viewBox="0 0 24 24" fill="var(--neutral-700)"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+
+    <div class="carousel-wrapper">
+      <div class="carousel-track" id="edu-track">
+        <!-- Slide 1 -->
+        <div class="carousel-slide">
+          <div class="illus">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V5c0-1.1-1-3-2-3zm-5 12H9v-2h6v2zm5-7H4V5h16v2z"/></svg>
+          </div>
+          <h2 style="font-size:20px;font-weight:700;color:var(--neutral-900);text-align:center;line-height:1.5;margin-bottom:var(--sp-16)">अब ग्राहक खुद भी Net Box आपके ऑफिस में जमा कर सकते हैं</h2>
+          <p style="font-size:14px;color:var(--neutral-700);text-align:center;line-height:1.6">अब हर Net Box के लिए घर जाने की जरूरत नहीं।<br>कुछ ग्राहक सीधे आपके पास Net Box लेकर आएँगे।</p>
+        </div>
+        <!-- Slide 2 -->
+        <div class="carousel-slide">
+          <div class="illus" style="background:var(--warning-100)">
+            <svg viewBox="0 0 24 24" fill="var(--warning-text)"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+          </div>
+          <h2 style="font-size:20px;font-weight:700;color:var(--neutral-900);text-align:center;line-height:1.5;margin-bottom:var(--sp-16)">ग्राहक को ₹300 तभी मिलेंगे जब आप Net Box सही से जमा करेंगे</h2>
+          <p style="font-size:14px;color:var(--neutral-700);text-align:center;line-height:1.6">Net Box प्राप्त करें और सिस्टम में सबमिट करें।<br>तभी ग्राहक को ₹300 सिक्योरिटी वापस होगी।</p>
+          <div class="highlight-box" style="margin-top:var(--sp-24);width:100%">
+            <p>⚠️ हैंडशेक पूरा करना अनिवार्य है</p>
+          </div>
+        </div>
+        <!-- Slide 3 -->
+        <div class="carousel-slide">
+          <div class="illus green-bg">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+          </div>
+          <h2 style="font-size:20px;font-weight:700;color:var(--neutral-900);text-align:center;line-height:1.5;margin-bottom:var(--sp-16)">हर सफल Net Box पिकअप पर ₹50 कमाएँ</h2>
+          <p style="font-size:14px;color:var(--neutral-700);text-align:center;line-height:1.6">हर Net Box जमा या पिकअप पर आपको ₹50 मिलेंगे।<br>हैंडशेक पूरा करें और अपनी कमाई सुरक्षित रखें।</p>
+          <div class="reward-box" style="margin-top:var(--sp-24);width:100%">
+            <div class="amount">₹50</div>
+            <div class="label">प्रति सफल Net Box जमा</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dots + CTA -->
+    <div style="padding:0 var(--sp-24) var(--sp-24)">
+      <div class="carousel-dots mb-16" id="edu-dots">
+        <div class="carousel-dot active"></div>
+        <div class="carousel-dot"></div>
+        <div class="carousel-dot"></div>
+      </div>
+      <div id="edu-checkbox" style="display:none;margin-bottom:var(--sp-16)">
+        <div class="checkbox-row" onclick="this.classList.toggle('checked')">
+          <div class="checkbox-box"></div>
+          <span class="checkbox-text">दोबारा यह जानकारी न दिखाएँ</span>
+        </div>
+      </div>
+      <button class="btn-primary" id="edu-cta" onclick="nextEduSlide()">आगे बढ़ें</button>
+    </div>
+  </div>
+
+
+  <!-- ==================== SCREEN: SELF-DELIVERY TICKET ==================== -->
+  <div class="screen" id="screen-ticket-self">
+    <div class="status-bar"><span>9:41</span><div class="status-icons"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+
+    <div class="app-bar white-bar">
+      <button class="back-btn" onclick="goTo('screen-dashboard')">
+        <svg viewBox="0 0 24 24" fill="var(--neutral-900)"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span class="title">टिकट विवरण</span>
+    </div>
+
+    <div class="scroll-content" style="padding:var(--sp-16)">
+      <!-- Type Badge -->
+      <div class="flex-between mb-16">
+        <span class="badge badge-purple" style="font-size:14px;padding:var(--sp-8) var(--sp-16)">
+          📦 ग्राहक आकर देगा
+        </span>
+        <span class="badge badge-green" style="font-size:14px;padding:var(--sp-8) var(--sp-16)">+₹50</span>
+      </div>
+
+      <!-- Customer Card -->
+      <div class="card" style="margin:0 0 var(--sp-16)">
+        <div style="font-size:12px;font-weight:600;color:var(--neutral-700);margin-bottom:var(--sp-8)">ग्राहक जानकारी</div>
+        <div class="kv-row"><span class="kv-label">नाम</span><span class="kv-value">विकास मीणा</span></div>
+        <div class="kv-row"><span class="kv-label">फ़ोन</span><span class="kv-value" style="color:var(--brand-600)">98765 43210</span></div>
+        <div class="kv-row"><span class="kv-label">Net Box ID</span><span class="kv-value">NB-2024-08431</span></div>
+        <div class="divider"></div>
+        <div class="ticket-status">
+          <div class="pulse"></div>
+          <span style="font-size:14px;color:var(--neutral-900);font-weight:600">ग्राहक Net Box लेकर आएगा</span>
+        </div>
+      </div>
+
+      <!-- Refund Info -->
+      <div style="background:var(--brand-light);border-radius:var(--r-12);padding:var(--sp-16);margin-bottom:var(--sp-16)">
+        <div class="flex-row gap-8">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--brand-600)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          <span style="font-size:14px;color:var(--brand-text-lavender);font-weight:600">₹300 रिफंड हैंडशेक के बाद प्रोसेस होगा</span>
+        </div>
+      </div>
+
+      <!-- Reward -->
+      <div class="reward-box">
+        <div class="amount">₹50</div>
+        <div>
+          <div class="label">सफल जमा पर आपकी कमाई</div>
+          <div style="font-size:11px;color:var(--neutral-500);margin-top:2px">हैंडशेक पूरा होने के बाद</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-cta-bar">
+      <button class="btn-primary" onclick="startHandshake('self')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V5c0-1.1-1-3-2-3zm-5 12H9v-2h6v2zm5-7H4V5h16v2z"/></svg>
+        Net Box प्राप्त करें
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ==================== SCREEN: HOME PICKUP TICKET ==================== -->
+  <div class="screen" id="screen-ticket-pickup">
+    <div class="status-bar"><span>9:41</span><div class="status-icons"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+
+    <div class="app-bar white-bar">
+      <button class="back-btn" onclick="goTo('screen-dashboard')">
+        <svg viewBox="0 0 24 24" fill="var(--neutral-900)"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span class="title">टिकट विवरण</span>
+    </div>
+
+    <div class="scroll-content" style="padding:var(--sp-16)">
+      <!-- Type + TAT -->
+      <div class="flex-between mb-16">
+        <span class="badge badge-orange" style="font-size:14px;padding:var(--sp-8) var(--sp-16)">
+          🏠 होम पिकअप
+        </span>
+        <div class="tat-badge urgent">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+          2 दिन बाकी
+        </div>
+      </div>
+
+      <!-- Customer Card -->
+      <div class="card" style="margin:0 0 var(--sp-16)">
+        <div style="font-size:12px;font-weight:600;color:var(--neutral-700);margin-bottom:var(--sp-8)">ग्राहक जानकारी</div>
+        <div class="kv-row"><span class="kv-label">नाम</span><span class="kv-value">प्रिया वर्मा</span></div>
+        <div class="kv-row"><span class="kv-label">फ़ोन</span><span class="kv-value" style="color:var(--brand-600)">91234 56789</span></div>
+        <div class="kv-row"><span class="kv-label">Net Box ID</span><span class="kv-value">NB-2024-09102</span></div>
+        <div class="kv-row"><span class="kv-label">पता</span><span class="kv-value" style="max-width:180px;font-size:12px">45, विजय नगर, इंदौर</span></div>
+        <div class="divider"></div>
+        <div style="font-size:12px;color:var(--brand-600);font-weight:600">₹300 रिफंड हैंडशेक के बाद प्रोसेस होगा</div>
+      </div>
+
+      <!-- Reward -->
+      <div class="reward-box" style="margin-bottom:var(--sp-16)">
+        <div class="amount">₹50</div>
+        <div>
+          <div class="label">सफल पिकअप पर आपकी कमाई</div>
+          <div style="font-size:11px;color:var(--neutral-500);margin-top:2px">हैंडशेक पूरा होने के बाद</div>
+        </div>
+      </div>
+
+      <!-- Contact Attempts -->
+      <div class="contact-section">
+        <div class="title-row">📋 संपर्क प्रयास</div>
+        <div class="attempt-btns mb-12">
+          <button class="btn-chip" onclick="logAttempt(this,'कॉल किया')">📞 कॉल किया</button>
+          <button class="btn-chip" onclick="logAttempt(this,'घर पहुँचे')">🏠 घर पहुँचे</button>
+          <button class="btn-chip" onclick="logAttempt(this,'ग्राहक नहीं मिला')">❌ ग्राहक नहीं मिला</button>
+        </div>
+        <div class="attempt-log" id="attempt-log">
+          <div class="attempt-item"><div class="dot"></div><span>आज 2:30 PM – कॉल किया</span></div>
+          <div class="attempt-item"><div class="dot" style="background:var(--warning-text)"></div><span>कल 11:00 AM – ग्राहक नहीं मिला</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-cta-bar">
+      <button class="btn-primary" onclick="startHandshake('pickup')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+        पिकअप शुरू करें
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ==================== SCREEN: TICKETS LIST ==================== -->
+  <div class="screen" id="screen-tickets">
+    <div class="status-bar"><span>9:41</span><div class="status-icons"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+
+    <div class="app-bar">
+      <button class="back-btn" onclick="goTo('screen-dashboard')">
+        <svg viewBox="0 0 24 24" fill="white"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span class="title">सभी टिकट</span>
+    </div>
+
+    <div class="scroll-content" style="padding:var(--sp-16)">
+      <!-- Filter Chips -->
+      <div style="display:flex;gap:var(--sp-8);margin-bottom:var(--sp-16);overflow-x:auto">
+        <button class="btn-chip selected">सभी (2)</button>
+        <button class="btn-chip">ग्राहक आकर देगा (1)</button>
+        <button class="btn-chip">होम पिकअप (1)</button>
+      </div>
+
+      <!-- Ticket Cards (compact) -->
+      <div class="card" style="margin:0 0 var(--sp-12);cursor:pointer" onclick="goTo('screen-ticket-self')">
+        <div class="flex-between mb-8">
+          <span class="badge badge-purple">ग्राहक आकर देगा</span>
+          <span class="badge badge-green">+₹50</span>
+        </div>
+        <div class="flex-between">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:var(--neutral-900)">विकास मीणा</div>
+            <div style="font-size:12px;color:var(--neutral-700);margin-top:2px">ग्राहक Net Box लेकर आएगा</div>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--neutral-500)"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+        </div>
+      </div>
+
+      <div class="card" style="margin:0 0 var(--sp-12);cursor:pointer" onclick="goTo('screen-ticket-pickup')">
+        <div class="flex-between mb-8">
+          <span class="badge badge-orange">होम पिकअप</span>
+          <div class="tat-badge urgent" style="font-size:11px">2 दिन बाकी</div>
+        </div>
+        <div class="flex-between">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:var(--neutral-900)">प्रिया वर्मा</div>
+            <div style="font-size:12px;color:var(--neutral-700);margin-top:2px">ग्राहक के घर से Net Box लाना है</div>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--neutral-500)"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goTo('screen-dashboard')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>डैशबोर्ड</span>
+      </button>
+      <button class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        <span>टिकट</span>
+      </button>
+      <button class="nav-item">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V5c0-1.1-1-3-2-3zm-5 12H9v-2h6v2zm5-7H4V5h16v2z"/></svg>
+        <span>इन्वेंटरी</span>
+      </button>
+      <button class="nav-item">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        <span>अधिक</span>
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ==================== HANDSHAKE STEP 1: SCAN ==================== -->
+  <div class="screen" id="screen-handshake-1">
+    <div class="status-bar"><span>9:41</span><div class="status-icons"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+
+    <div class="app-bar white-bar">
+      <button class="back-btn" onclick="goBack()">
+        <svg viewBox="0 0 24 24" fill="var(--neutral-900)"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span class="title">हैंडशेक</span>
+    </div>
+
+    <!-- Step Bar -->
+    <div class="step-bar">
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+      <span class="step-label">चरण 1 / 3</span>
+    </div>
+
+    <div class="scroll-content" style="padding:var(--sp-24) var(--sp-16)">
+      <div class="text-center">
+        <h2 style="font-size:20px;font-weight:700;color:var(--neutral-900);margin-bottom:var(--sp-8)">Net Box स्कैन करें</h2>
+        <p style="font-size:14px;color:var(--neutral-700);line-height:1.5">Net Box के पीछे दिए गए QR कोड को स्कैन करें</p>
+      </div>
+
+      <!-- Scanner -->
+      <div class="scanner-area" id="scanner-area" onclick="simulateScan()">
+        <div class="scanner-corner tl"></div>
+        <div class="scanner-corner tr"></div>
+        <div class="scanner-corner bl"></div>
+        <div class="scanner-corner br"></div>
+        <div class="scan-line" id="scan-line"></div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+          <span style="font-size:13px;color:var(--neutral-500);font-weight:500">स्कैन करने के लिए टैप करें</span>
+        </div>
+      </div>
+
+      <!-- Scan Result (hidden initially) -->
+      <div id="scan-success" class="msg-box" style="display:none">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--positive-600)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+        <p style="color:var(--positive-600);font-size:14px;font-weight:600">Net Box मिलान सफल ✓</p>
+      </div>
+      <div id="scan-error" class="msg-box" style="display:none">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--negative-600)"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>
+        <p style="color:var(--negative-600);font-size:14px;font-weight:600">यह Net Box इस ग्राहक से मेल नहीं खाता</p>
+      </div>
+    </div>
+
+    <div class="bottom-cta-bar">
+      <button class="btn-primary" id="scan-next-btn" disabled onclick="goTo('screen-handshake-2')">आगे बढ़ें</button>
+    </div>
+  </div>
+
+
+  <!-- ==================== HANDSHAKE STEP 2: CONDITION ==================== -->
+  <div class="screen" id="screen-handshake-2">
+    <div class="status-bar"><span>9:41</span><div class="status-icons"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+
+    <div class="app-bar white-bar">
+      <button class="back-btn" onclick="goTo('screen-handshake-1')">
+        <svg viewBox="0 0 24 24" fill="var(--neutral-900)"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span class="title">हैंडशेक</span>
+    </div>
+
+    <div class="step-bar">
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <span class="step-label">चरण 2 / 3</span>
+    </div>
+
+    <div class="scroll-content" style="padding:var(--sp-24) var(--sp-16)">
+      <h2 style="font-size:20px;font-weight:700;color:var(--neutral-900);margin-bottom:var(--sp-24)">Net Box की स्थिति चुनें</h2>
+
+      <div class="radio-group" id="condition-group">
+        <div class="radio-option" onclick="selectCondition(this)">
+          <div class="radio-circle"></div>
+          <span class="radio-text">✅ अच्छी स्थिति में</span>
+        </div>
+        <div class="radio-option" onclick="selectCondition(this)">
+          <div class="radio-circle"></div>
+          <span class="radio-text">⚠️ हल्का नुकसान</span>
+        </div>
+        <div class="radio-option" onclick="selectCondition(this)">
+          <div class="radio-circle"></div>
+          <span class="radio-text">❌ टूटा हुआ</span>
+        </div>
+        <div class="radio-option" onclick="selectCondition(this)">
+          <div class="radio-circle"></div>
+          <span class="radio-text">🔌 अडॉप्टर नहीं मिला</span>
+        </div>
+      </div>
+
+      <!-- Photo Section -->
+      <div class="mt-24">
+        <div style="font-size:14px;font-weight:700;color:var(--neutral-900);margin-bottom:var(--sp-12)">Net Box की फोटो लें</div>
+        <div class="photo-preview" id="photo-preview" onclick="simulatePhoto()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="3.2"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        </div>
+        <div id="photo-warning" style="display:none;margin-top:var(--sp-8)">
+          <div class="msg-box error">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--negative-600)"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+            <p>फोटो लेना आवश्यक है</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-cta-bar">
+      <button class="btn-primary" id="condition-next-btn" onclick="validateCondition()">आगे बढ़ें</button>
+    </div>
+  </div>
+
+
+  <!-- ==================== HANDSHAKE STEP 3: OTP ==================== -->
+  <div class="screen" id="screen-handshake-3">
+    <div class="status-bar"><span>9:41</span><div class="status-icons"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+
+    <div class="app-bar white-bar">
+      <button class="back-btn" onclick="goTo('screen-handshake-2')">
+        <svg viewBox="0 0 24 24" fill="var(--neutral-900)"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span class="title">हैंडशेक</span>
+    </div>
+
+    <div class="step-bar">
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <span class="step-label">चरण 3 / 3</span>
+    </div>
+
+    <div class="scroll-content" style="padding:var(--sp-24) var(--sp-16)">
+      <div class="text-center">
+        <!-- Lock Icon -->
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--neutral-100);display:flex;align-items:center;justify-content:center;margin:0 auto var(--sp-16)">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="var(--brand-600)"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+        </div>
+        <h2 style="font-size:20px;font-weight:700;color:var(--neutral-900);margin-bottom:var(--sp-8)">OTP दर्ज करें</h2>
+        <p style="font-size:14px;color:var(--neutral-700);line-height:1.5;margin-bottom:var(--sp-32)">ग्राहक के मोबाइल पर OTP भेजा गया है।<br>ग्राहक से OTP लेकर यहाँ दर्ज करें।</p>
+      </div>
+
+      <!-- OTP Input -->
+      <div class="otp-row" id="otp-row">
+        <input class="otp-box" type="tel" maxlength="1" oninput="otpInput(this,0)" onkeydown="otpKeydown(event,0)">
+        <input class="otp-box" type="tel" maxlength="1" oninput="otpInput(this,1)" onkeydown="otpKeydown(event,1)">
+        <input class="otp-box" type="tel" maxlength="1" oninput="otpInput(this,2)" onkeydown="otpKeydown(event,2)">
+        <input class="otp-box" type="tel" maxlength="1" oninput="otpInput(this,3)" onkeydown="otpKeydown(event,3)">
+        <input class="otp-box" type="tel" maxlength="1" oninput="otpInput(this,4)" onkeydown="otpKeydown(event,4)">
+        <input class="otp-box" type="tel" maxlength="1" oninput="otpInput(this,5)" onkeydown="otpKeydown(event,5)">
+      </div>
+
+      <!-- OTP Error -->
+      <div id="otp-error" class="msg-box" style="display:none;margin-top:var(--sp-16)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--negative-600)"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>
+        <p style="color:var(--negative-600);font-size:13px;font-weight:600">गलत OTP। दोबारा प्रयास करें।</p>
+      </div>
+
+      <!-- Resend -->
+      <div class="text-center mt-24">
+        <span style="font-size:13px;color:var(--neutral-700)">OTP नहीं मिला? </span>
+        <button class="btn-ghost" style="display:inline;padding:0;height:auto;font-size:13px" id="resend-btn" onclick="resendOtp()">पुनः भेजें</button>
+        <span id="resend-timer" style="font-size:13px;color:var(--neutral-500);display:none"> (30s)</span>
+      </div>
+    </div>
+
+    <div class="bottom-cta-bar">
+      <button class="btn-primary" id="otp-verify-btn" disabled onclick="verifyOtp()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+        सत्यापित करें
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ==================== SUCCESS SCREEN ==================== -->
+  <div class="screen" id="screen-success">
+    <div class="status-bar light-bg"><span style="color:var(--neutral-900)">9:41</span><div class="status-icons"><svg viewBox="0 0 24 24" fill="var(--neutral-700)"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24" fill="var(--neutral-700)"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+
+    <div class="scroll-content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--sp-32) var(--sp-24);flex:1">
+      <!-- Success Check -->
+      <div class="success-check">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+      </div>
+
+      <h1 style="font-size:24px;font-weight:700;color:var(--neutral-900);text-align:center;margin-bottom:var(--sp-12)">Net Box सफलतापूर्वक जमा हुआ</h1>
+      <p style="font-size:14px;color:var(--neutral-700);text-align:center;line-height:1.6;margin-bottom:var(--sp-32)">₹300 रिफंड प्रोसेस हो जाएगा।<br>₹50 आपकी कमाई में जोड़ दिए गए हैं।</p>
+
+      <!-- Summary Card -->
+      <div class="card" style="margin:0;width:100%">
+        <div class="kv-row"><span class="kv-label">Net Box ID</span><span class="kv-value">NB-2024-08431</span></div>
+        <div class="divider"></div>
+        <div class="kv-row"><span class="kv-label">स्थिति</span><span class="kv-value" style="color:var(--positive-600)">अच्छी स्थिति में ✅</span></div>
+        <div class="divider"></div>
+        <div class="kv-row"><span class="kv-label">ग्राहक रिफंड</span><span class="kv-value">₹300 प्रोसेसिंग</span></div>
+        <div class="divider"></div>
+        <div class="kv-row">
+          <span class="kv-label" style="font-weight:700;color:var(--neutral-900)">आपकी कमाई</span>
+          <span class="kv-value" style="font-size:18px;color:var(--positive-600)">+₹50</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-cta-bar">
+      <button class="btn-primary" onclick="goTo('screen-dashboard');resetHandshake()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        डैशबोर्ड पर जाएँ
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== FLOW INDEX PANEL ==================== -->
+<div style="position:fixed;top:20px;right:20px;background:white;border-radius:16px;padding:16px;box-shadow:0 4px 24px rgba(0,0,0,0.15);z-index:999;max-width:220px;font-family:'Noto Sans',sans-serif" id="flow-index">
+  <div style="font-size:13px;font-weight:700;color:#443152;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+    🧭 फ़्लो नेविगेटर
+    <span style="cursor:pointer;font-size:18px;color:#A7A1B2" onclick="document.getElementById('flow-index').style.display='none'">×</span>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <button onclick="goTo('screen-education')" style="text-align:left;padding:8px 12px;border-radius:8px;border:1px solid #E8E4F0;background:white;cursor:pointer;font-size:12px;font-family:inherit;color:#161021">🔵 Education Flow</button>
+    <button onclick="goTo('screen-dashboard')" style="text-align:left;padding:8px 12px;border-radius:8px;border:1px solid #E8E4F0;background:white;cursor:pointer;font-size:12px;font-family:inherit;color:#161021">🏠 Dashboard</button>
+    <button onclick="goTo('screen-ticket-self')" style="text-align:left;padding:8px 12px;border-radius:8px;border:1px solid #E8E4F0;background:white;cursor:pointer;font-size:12px;font-family:inherit;color:#161021">🟢 Self Delivery Ticket</button>
+    <button onclick="goTo('screen-ticket-pickup')" style="text-align:left;padding:8px 12px;border-radius:8px;border:1px solid #E8E4F0;background:white;cursor:pointer;font-size:12px;font-family:inherit;color:#161021">🟠 Home Pickup Ticket</button>
+    <button onclick="goTo('screen-tickets')" style="text-align:left;padding:8px 12px;border-radius:8px;border:1px solid #E8E4F0;background:white;cursor:pointer;font-size:12px;font-family:inherit;color:#161021">📋 All Tickets</button>
+    <button onclick="goTo('screen-handshake-1')" style="text-align:left;padding:8px 12px;border-radius:8px;border:1px solid #E8E4F0;background:white;cursor:pointer;font-size:12px;font-family:inherit;color:#161021">🔴 Handshake Flow</button>
+    <button onclick="goTo('screen-success')" style="text-align:left;padding:8px 12px;border-radius:8px;border:1px solid #E8E4F0;background:white;cursor:pointer;font-size:12px;font-family:inherit;color:#161021">✅ Success Screen</button>
+  </div>
+</div>
+
+<script>
+  // ========== NAVIGATION ==========
+  let history = ['screen-dashboard'];
+  let handshakeSource = 'self';
+
+  function goTo(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(screenId);
+    if (target) {
+      target.classList.add('active');
+      history.push(screenId);
+    }
+  }
+
+  function goBack() {
+    if (history.length > 1) {
+      history.pop();
+      const prev = history[history.length - 1];
+      goTo(prev);
+      history.pop(); // goTo adds it again
+    }
+  }
+
+  function startHandshake(source) {
+    handshakeSource = source;
+    goTo('screen-handshake-1');
+  }
+
+  // ========== SIDE MENU ==========
+  function toggleMenu() {
+    document.getElementById('side-menu').classList.toggle('open');
+    document.getElementById('menu-overlay').classList.toggle('show');
+  }
+
+  // ========== EDUCATION CAROUSEL ==========
+  let eduSlide = 0;
+  function nextEduSlide() {
+    if (eduSlide < 2) {
+      eduSlide++;
+      document.getElementById('edu-track').style.transform = `translateX(-${eduSlide * 100}%)`;
+      updateEduDots();
+      if (eduSlide === 2) {
+        document.getElementById('edu-cta').textContent = 'समझ गया';
+        document.getElementById('edu-checkbox').style.display = 'block';
+      }
+    } else {
+      goTo('screen-dashboard');
+      // Reset carousel
+      eduSlide = 0;
+      document.getElementById('edu-track').style.transform = 'translateX(0)';
+      document.getElementById('edu-cta').textContent = 'आगे बढ़ें';
+      document.getElementById('edu-checkbox').style.display = 'none';
+      updateEduDots();
+    }
+  }
+
+  function updateEduDots() {
+    document.querySelectorAll('#edu-dots .carousel-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === eduSlide);
+    });
+  }
+
+  // ========== SCANNER ==========
+  let scanned = false;
+  function simulateScan() {
+    if (scanned) return;
+    const area = document.getElementById('scanner-area');
+    area.style.opacity = '0.6';
+    setTimeout(() => {
+      scanned = true;
+      area.style.opacity = '1';
+      document.getElementById('scan-line').style.display = 'none';
+      document.getElementById('scan-success').style.display = 'flex';
+      document.getElementById('scan-next-btn').disabled = false;
+
+      // Change corners to green
+      area.querySelectorAll('.scanner-corner').forEach(c => {
+        c.style.setProperty('--corner-color', 'var(--positive-600)');
+      });
+      const style = document.createElement('style');
+      style.textContent = `#scanner-area .scanner-corner::before, #scanner-area .scanner-corner::after { background: var(--positive-600) !important; }`;
+      document.head.appendChild(style);
+    }, 1500);
+  }
+
+  // ========== CONDITION ==========
+  let conditionSelected = false;
+  let photoTaken = false;
+
+  function selectCondition(el) {
+    document.querySelectorAll('#condition-group .radio-option').forEach(r => r.classList.remove('selected'));
+    el.classList.add('selected');
+    conditionSelected = true;
+  }
+
+  function simulatePhoto() {
+    const preview = document.getElementById('photo-preview');
+    preview.classList.add('has-photo');
+    preview.innerHTML = `
+      <div style="width:100%;height:100%;background:linear-gradient(135deg,var(--neutral-200),var(--neutral-100));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="var(--positive-600)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+        <span style="font-size:13px;color:var(--positive-600);font-weight:600">फोटो ली गई ✓</span>
+      </div>
+    `;
+    photoTaken = true;
+    document.getElementById('photo-warning').style.display = 'none';
+  }
+
+  function validateCondition() {
+    if (!conditionSelected) {
+      showToast('कृपया Net Box की स्थिति चुनें');
+      return;
+    }
+    if (!photoTaken) {
+      document.getElementById('photo-warning').style.display = 'block';
+      return;
+    }
+    goTo('screen-handshake-3');
+  }
+
+  // ========== OTP ==========
+  const correctOtp = '123456';
+
+  function otpInput(el, idx) {
+    if (el.value.length === 1) {
+      const boxes = document.querySelectorAll('#otp-row .otp-box');
+      if (idx < 5) boxes[idx + 1].focus();
+      checkOtpComplete();
+    }
+  }
+
+  function otpKeydown(e, idx) {
+    if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+      const boxes = document.querySelectorAll('#otp-row .otp-box');
+      boxes[idx - 1].focus();
+    }
+  }
+
+  function checkOtpComplete() {
+    const boxes = document.querySelectorAll('#otp-row .otp-box');
+    const filled = Array.from(boxes).every(b => b.value.length === 1);
+    document.getElementById('otp-verify-btn').disabled = !filled;
+  }
+
+  function verifyOtp() {
+    const boxes = document.querySelectorAll('#otp-row .otp-box');
+    const entered = Array.from(boxes).map(b => b.value).join('');
+
+    if (entered === correctOtp) {
+      boxes.forEach(b => b.classList.add('success'));
+      setTimeout(() => goTo('screen-success'), 500);
+    } else {
+      boxes.forEach(b => b.classList.add('error'));
+      document.getElementById('otp-error').style.display = 'flex';
+      setTimeout(() => {
+        boxes.forEach(b => { b.classList.remove('error'); b.value = ''; });
+        boxes[0].focus();
+        document.getElementById('otp-verify-btn').disabled = true;
+      }, 1500);
+    }
+  }
+
+  function resendOtp() {
+    const btn = document.getElementById('resend-btn');
+    const timer = document.getElementById('resend-timer');
+    btn.style.display = 'none';
+    timer.style.display = 'inline';
+    let sec = 30;
+    const interval = setInterval(() => {
+      sec--;
+      timer.textContent = ` (${sec}s)`;
+      if (sec <= 0) {
+        clearInterval(interval);
+        btn.style.display = 'inline';
+        timer.style.display = 'none';
+      }
+    }, 1000);
+    showToast('OTP पुनः भेजा गया');
+  }
+
+  // ========== ATTEMPT LOG ==========
+  function logAttempt(btn, action) {
+    btn.classList.add('selected');
+    const log = document.getElementById('attempt-log');
+    const now = new Date();
+    const time = now.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+    const item = document.createElement('div');
+    item.className = 'attempt-item';
+    item.innerHTML = `<div class="dot"></div><span>अभी ${time} – ${action}</span>`;
+    log.insertBefore(item, log.firstChild);
+    setTimeout(() => btn.classList.remove('selected'), 300);
+    showToast(`"${action}" दर्ज किया गया`);
+  }
+
+  // ========== TOAST ==========
+  function showToast(msg) {
+    // Find visible screen's toast or create one
+    let toast = document.querySelector('.screen.active .toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'toast';
+      document.querySelector('.screen.active').appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  // ========== RESET ==========
+  function resetHandshake() {
+    scanned = false;
+    conditionSelected = false;
+    photoTaken = false;
+
+    // Reset scanner
+    document.getElementById('scan-line').style.display = 'block';
+    document.getElementById('scan-success').style.display = 'none';
+    document.getElementById('scan-error').style.display = 'none';
+    document.getElementById('scan-next-btn').disabled = true;
+
+    // Reset condition
+    document.querySelectorAll('#condition-group .radio-option').forEach(r => r.classList.remove('selected'));
+    const preview = document.getElementById('photo-preview');
+    preview.classList.remove('has-photo');
+    preview.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="3.2"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>';
+    document.getElementById('photo-warning').style.display = 'none';
+
+    // Reset OTP
+    document.querySelectorAll('#otp-row .otp-box').forEach(b => { b.value=''; b.classList.remove('error','success'); });
+    document.getElementById('otp-error').style.display = 'none';
+    document.getElementById('otp-verify-btn').disabled = true;
+  }
+</script>
+</body>
+</html>
